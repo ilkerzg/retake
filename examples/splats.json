@@ -1,0 +1,10 @@
+{
+  "project": "walk",
+  "take": "near_splats",
+  "splats": true,
+  "references": "frames",
+  "keys": [
+    {"frame": 0, "orbit": 0, "elevation": 0},
+    {"frame": 120, "orbit": 24, "elevation": 6}
+  ]
+}

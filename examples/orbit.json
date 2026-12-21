@@ -1,0 +1,10 @@
+{
+  "project": "walk",
+  "take": "orbit",
+  "references": "frames",
+  "keys": [
+    {"frame": 0, "orbit": 0, "elevation": 0, "distance": 3.0},
+    {"frame": 72, "orbit": 40, "elevation": 12, "distance": 2.0},
+    {"frame": 143, "orbit": 40, "elevation": 12, "distance": 2.0}
+  ]
+}
