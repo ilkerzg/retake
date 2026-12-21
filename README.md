@@ -1,12 +1,83 @@
-# Retake: changing the camera in a recorded shot
+<h1 align="center">
+  <a href="docs/media/aisle.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/aisle-still.jpg">
+      <img width="100%" src="docs/media/aisle.webp" alt="Retake — five generated views of the same wedding aisle performance: right, rear, low, overhead and left">
+    </picture>
+  </a>
+</h1>
 
-This Python pipeline takes six seconds of a single video, estimates the camera and the main person's motion, and builds a shared 3D scene. You can move a virtual camera in that scene, review a clay render in Blender, then ask HappyWan to turn the guide into footage. The original performance stays on the same timeline.
+<p align="center">
+  Retake reconstructs a six-second video as a moving 3D scene.<br>
+  Preview a new camera path in Blender, then compare the guide with HappyWan’s result.
+</p>
 
-**The 3D guide and the generated video are different artifacts.** A model can reproduce the original framing, miss a gesture or invent a surface that was never visible. The last part of the pipeline measures those failures against both the source and the guide.
+<p align="center">
+  <a href="docs/media/aisle.mp4"><strong>Five angles · MP4</strong></a> &nbsp;·&nbsp;
+  <a href="#set-up-a-checkout">Quickstart</a> &nbsp;·&nbsp;
+  <a href="docs/pipeline.md">Technical guide</a> &nbsp;·&nbsp;
+  <a href="AGENTS.md">CLI &amp; MCP</a> &nbsp;·&nbsp;
+  <a href="LICENSE">MIT</a>
+</p>
 
-[Technical walkthrough](docs/pipeline.md) · [Agent and MCP instructions](AGENTS.md) · [Camera request](examples/orbit.json) · [MIT license](LICENSE)
+## A moving camera
+
+The opening views come from the same [Wedding aisle recording](https://x.com/joeatkins99/status/2134380722786107516). In this take the virtual camera starts **8.4 m above the estimated ground** and descends to **0.4 m**. Watch the blue camera on the left, then compare the flowers in the foreground of the other two views.
+
+<a href="docs/media/crane.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/crane-still.jpg">
+    <img width="100%" src="docs/media/crane.webp" alt="A blue virtual camera descends along a curved path. The Blender guide and the generated shot follow the groom down the aisle.">
+  </picture>
+</a>
+
+[Crane descent · MP4](docs/media/crane.mp4) &nbsp;·&nbsp; [Camera keyframes](docs/pipeline.md#specifying-and-inspecting-a-camera) &nbsp;·&nbsp; [Measured differences](docs/pipeline.md#reading-quality-reports)
+
+Blender follows the camera matrices exactly. HappyWan sees the rendered guide, not the matrices. It can change a gesture, copy the original framing or invent a surface. This take returned 141 of the requested 144 frames.
+
+## Two speaking performances
+
+<table>
+  <tr>
+    <th width="50%">Street call</th>
+    <th width="50%">Restaurant conversation</th>
+  </tr>
+  <tr>
+    <td>
+      <a href="docs/media/street.mp4">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/street-still.jpg">
+          <img width="100%" src="docs/media/street.webp" alt="High and close side views of a woman holding a phone to her ear">
+        </picture>
+      </a>
+    </td>
+    <td>
+      <a href="docs/media/restaurant.mp4">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/restaurant-still.jpg">
+          <img width="100%" src="docs/media/restaurant.webp" alt="Left and right views of a waiter gesturing beside a table">
+        </picture>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">The high angle reveals legs that were outside the original frame. Check for foot drift and phone contact.<br><br><a href="docs/media/street.mp4">Both guides and results · MP4</a></td>
+    <td valign="top">Watch when the hand reaches the mouth. A convincing face can still be several frames out of sync.<br><br><a href="docs/media/restaurant.mp4">Both guides and results · MP4</a></td>
+  </tr>
+</table>
+
+These examples use `performance` references. The [input guide](docs/pipeline.md#happywan-inputs-and-conditional-repairs) explains when a face crop and audio are sent. The demo videos are silent and play at 24 fps; the inline previews sample fewer frames.
 
 ## How it works
+
+At frame 72, the subject mask separates the groom from the crowd. Depth places the visible pixels in 3D. Rotate those points and gaps appear behind the groom and the flowers. The pipeline checks four other frames before estimating what belongs in those gaps.
+
+![Subject mask, estimated depth and a rotated point cloud showing missing surfaces behind the groom](docs/media/depth.webp)
+
+[Watch the mask, body fit and camera path · MP4](docs/media/tracking.mp4) &nbsp;·&nbsp; [Building the set](docs/pipeline.md#occlusion-and-dressing) &nbsp;·&nbsp; [Example camera request](examples/orbit.json)
+
+<details>
+<summary><strong>Stage checkpoints and files to inspect</strong></summary>
 
 | Boundary | What happens | What to inspect before continuing |
 |---|---|---|
@@ -18,7 +89,9 @@ This Python pipeline takes six seconds of a single video, estimates the camera a
 | Generate | HappyWan receives the guide as its primary video. You choose what additional evidence it receives. | `shot/compare_<take>.mp4`: source, guide and result on one clock. |
 | Measure | Segmentation, tracking and background features compare the result to both cameras. Local HTML brings the clips and reports together. | `raw/camera_audit_<take>.json` and `shot/gallery.html`. A missing warning does not certify a good take. |
 
-The [stage reference](docs/pipeline.md) explains all 16 stages, coordinate transforms, fallback assumptions, smoothing, face and speech timing, reference selection, evaluation and recovery.
+The [stage reference](docs/pipeline.md#stage-ledger) covers all 16 stages, coordinate transforms, smoothing, reference selection, evaluation and recovery.
+
+</details>
 
 ## Set up a checkout
 
@@ -52,7 +125,7 @@ python -m retake call status '{"project":"walk"}'
 
 Review `$RETAKE_WORKSPACE/walk/segment.mp4`. A different source or cut needs a new project name. Nothing has been uploaded.
 
-For the **Wedding aisle** example, the [pinned preset](examples/wedding-aisle.json) identifies [the source post](https://x.com/joeatkins99/status/2134380722786107516), the exact file hash and start frame 143. Copy the preset into `inputs/` beside an authorized, byte-identical `wedding-aisle-2134380722786107516.mp4`. Use `{"project":"aisle","source":"inputs/wedding-aisle.json"}` with `prepare` and omit `start_seconds`. No footage is bundled or fetched automatically.
+For the **Wedding aisle** example, the [pinned preset](examples/wedding-aisle.json) identifies [the source post](https://x.com/joeatkins99/status/2134380722786107516), the exact file hash and start frame 143. Copy the preset into `inputs/` beside an authorized, byte-identical `wedding-aisle-2134380722786107516.mp4`. Use `{"project":"aisle","source":"inputs/wedding-aisle.json"}` with `prepare` and omit `start_seconds`. The source recording is not bundled or fetched automatically. The edited comparisons in `docs/media/` are not substitute inputs.
 
 ### 2. Reconstruct in checkpoints — paid
 
@@ -134,4 +207,4 @@ The [agent guide](AGENTS.md) contains a stdio MCP configuration, the tool contra
 
 Run `python -m unittest discover -s checks -v` for offline checks. For a contribution, include a reproducible input description, the affected stage and an observable before/after result. Useful areas include long occlusions, camera drift, static background people, facial timing and tests for copied framing. Do not attach private source media, signed URLs or account data.
 
-The [MIT license](LICENSE) covers this code and documentation. It does not grant rights to input footage, hosted models, third-party software or generated likenesses. Check those rights and the service terms separately.
+The [MIT license](LICENSE) covers the code and written documentation. It does not grant rights to the demonstration media, input footage, hosted models, third-party software or generated likenesses. Check those rights and the service terms separately.

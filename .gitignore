@@ -1,4 +1,4 @@
-# Publish only source, tests and instructions. Projects contain private
+# Publish only source, tests and documentation. Projects contain private
 # footage, signed URLs, billing receipts and generated geometry.
 /*
 !/.gitignore
@@ -10,6 +10,28 @@
 !/docs/
 /docs/*
 !/docs/*.md
+# Only the approved documentation exports, never a project or raw take.
+!/docs/media/
+/docs/media/*
+!/docs/media/aisle.mp4
+!/docs/media/aisle.webp
+!/docs/media/aisle-still.jpg
+!/docs/media/crane.mp4
+!/docs/media/crane.webp
+!/docs/media/crane-still.jpg
+!/docs/media/street.mp4
+!/docs/media/street.webp
+!/docs/media/street-still.jpg
+!/docs/media/restaurant.mp4
+!/docs/media/restaurant.webp
+!/docs/media/restaurant-still.jpg
+!/docs/media/tracking.mp4
+!/docs/media/tracking.webp
+!/docs/media/tracking-still.jpg
+!/docs/media/depth.webp
+!/docs/media/set.webp
+!/docs/media/visibility.webp
+!/docs/media/audit.webp
 !/examples/
 /examples/*
 !/examples/wedding-aisle.json

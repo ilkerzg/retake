@@ -100,6 +100,17 @@ pass the returned video URL to another model. Check permissions for each use.
 
 ## Reconstructing a shared performance
 
+<a href="media/tracking.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/tracking-still.jpg">
+    <img width="100%" src="media/tracking.webp" alt="Wedding aisle: the tracked silhouette, fitted body and virtual camera move on a shared frame clock">
+  </picture>
+</a>
+
+[Tracking and camera path · MP4](media/tracking.mp4) · The left panel shows the
+mask in image coordinates. The middle panel shows the fitted body. The right
+panel shows the new camera moving around that performance in scene coordinates.
+
 ### Tracking, camera and scale
 
 [Subject selection](../Pipeline/subject.py) favors the largest projected body
@@ -153,6 +164,15 @@ Vertices and joints use the same linear interpolation and endpoint holds.
 Possible limb swaps are reported, not guaranteed to be corrected. Background
 people generally remain static; this is not a motion solve for every person.
 
+![The phone shot from above: point visibility, Blender guide and generated high angle at frame 65](media/visibility.webp)
+
+**Why a high angle can shake.** In the street call, amber vertices projected
+inside the source frame in fewer than 5% of sampled poses. Blue vertices were
+in frame more often, but may still have been occluded. The high camera exposes
+the legs, so small changes in the estimated pose can become visible foot jitter.
+Check the [two guides and results](media/street.mp4) before blaming the video
+model: if the feet already slide in the guide, revisit the fit first.
+
 ### Occlusion and dressing
 
 [Scene extension](../Pipeline/extend_world.py) associates later observations
@@ -177,6 +197,12 @@ Inspect `replaced`, `layout`, inferred seats and the `set_detail.lock` text in
 `shot.json`. Scene-specific rules can add plausible but incorrect geometry or
 prompt details. A successful finish checks assets and motion, not physical truth.
 
+![Four Blender layers at frame 53: the subject and floor, seating, other people, then flowers and foliage](media/set.webp)
+
+The blue actor is the same fit in each panel. All four renders use the same
+camera and frame. The seating, guests and flower beds show how much of the
+overhead view depends on inferred geometry rather than measured surfaces.
+
 [Face motion](../Pipeline/face_motion.py) checks landmarks against the projected
 head. At least 75% valid frames activate `assets/performance.npy` and a 512×512
 synchronized `shot/face.mp4`. Unsupported expressions fade rather than freezing
@@ -198,6 +224,11 @@ At 3 seconds they reach 40° right and 12° up, at 2 metres. They then hold.
 **The camera need not stop:** each offset is relative to the original camera at
 that frame, about a moving pivot. The pivot is the mean of actor vertices with
 Gaussian smoothing (sigma 6 frames), not the nose or the floor contact point.
+
+The [crane descent](media/crane.mp4) uses a different pair of keys:
+`[0, 72, 53, 9.6]` and `[143, -7, -3.5, 3.7]`. The last number is the
+distance to the pivot, **not** the camera height shown in the video. Height
+comes from projecting the camera position onto the fitted ground normal.
 
 Keys must be strictly increasing integer frames in 0–143. Values ease between
 keys with smoothstep and hold outside the keyed interval. Use positive distances
@@ -303,6 +334,15 @@ comparison is source, guide, result from left to right and stops at the shortest
 video. Check the actual final duration and last syllable separately.
 
 ## Reading quality reports
+
+![Crane shot: guide frame 125, result frame 124, and the projected body and tracked person outlined on the result](media/audit.webp)
+
+In the [crane shot](media/crane.mp4), the best alignment pairs output frame
+124 with guide frame 125. Blue traces the projected body and gold traces the
+person tracked in the result. Look at the feet: the contours separate even
+when the torso lines up. Median silhouette IoU over the 141 returned frames
+was **0.737** at that offset. The comparison uses the measured shift; it does
+not add the three missing frames or change playback speed.
 
 1. [Body](../Pipeline/measure_retake.py) — `raw/measure_T.json`. Sparse SAM
    detections identify one person against both cameras. Competing candidates
